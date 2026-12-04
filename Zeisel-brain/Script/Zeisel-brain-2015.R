@@ -1,4 +1,4 @@
-# Question: Which brain cell types expressgenes associated to ageing most strongly in young mice?
+# Seurat clustering with Zeisel mouse brain dataset
 
 # Install and Load packages
 # install.packages(c("Seurat", "BiocManager", "dplyr", "patchwork"))
@@ -27,7 +27,7 @@ png("qc_violin_zeisel.png", width = 3000, height = 1500, res = 300)
 VlnPlot(brain, features = c("nFeature_RNA", "nCount_RNA", "percent.mt"), ncol = 3, pt.size = 0.1) & NoLegend()
 dev.off()
 
-# FeatureScatter is typically used to visualize feature-feature relationships, but can be used for anything calculated by the object, i.e. columns in object metadata, PC scores etc.
+# FeatureScatter
 
 plot1 <- FeatureScatter(brain, feature1 = "nCount_RNA", feature2 = "percent.mt") 
 plot2 <- FeatureScatter(brain, feature1 = "nCount_RNA", feature2 = "nFeature_RNA") 
@@ -79,7 +79,7 @@ table(brain$seurat_clusters, brain$level1class)
 png("mt_by_cluster_zeisel.png", width = 2400, height = 1200, res = 300)
 print(VlnPlot(brain, features = "percent.mt", group.by = "seurat_clusters", pt.size = 0.1) & NoLegend())
 dev.off()
-# Clusters 5 and 6 have the longest tails.
+# Clusters 5 and 6 have the longest tails. (However, we keep it)
 
 # Find markers
 markers <- FindAllMarkers(brain, only.pos = TRUE)
@@ -190,7 +190,7 @@ png("dimheatmap_pc1.png", width = 2000, height = 2000, res = 300)
 DimHeatmap(brain, dims = 1, cells = 500, balanced = TRUE)
 dev.off()
 
-# PCs 1 to 15, the ones used for clustering
+# PCs 1 to 15
 png("dimheatmap_pc1_15.png", width = 3000, height = 5000, res = 300)
 DimHeatmap(brain, dims = 1:15, cells = 500, balanced = TRUE)
 dev.off()
