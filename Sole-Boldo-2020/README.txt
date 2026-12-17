@@ -70,6 +70,12 @@
 - Subtype 9 has only two old donors with ≥30 cells.
 - The "old" group spans 53–70 y. Individual ages were not checked.
 
+## To do
+- [ ] Composition-standardised donor scores
+- [ ] Count gene overlap between the inflammatory and TNF sets
+- [ ] Map S3–S5 to 53/69/70 y (paper Supplementary Table 1)
+- [ ] Replicate in an independent cohort with more donors
+
 ## Files
 - `Sole-Boldo_2020.R`: full script
 - `donor_scores.csv`, `group_differences.csv`, `subtype_scores.csv`: results

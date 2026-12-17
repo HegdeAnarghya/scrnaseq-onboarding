@@ -28,13 +28,16 @@ for (f in files) {
 }
 file.size(file.path("skin", files)) / 1e6 # MB; matrix must be ~62 MB
 
+file.copy("skin/authors_metadata.csv", "authors_metadata.csv", overwrite = TRUE)
+gx_put("authors_metadata.csv")
+
 # 2. Extract Donor labels from authors' object
 # The count matrix does not have donor/age information while the authors' Seurat object has them.
 meta_file <- "skin/authors_metadata.csv"
 if (!file.exists(meta_file)) {
   f <- "GSE130973_seurat_analysis_lyko.rds.gz"
   download.file(paste0(base, f), file.path("skin", f), mode = "wb")
-  file.size(file.path("skin", f))     # must be ~ 3.6 gb, otherwise re-download
+  file.size(file.path("skin", f))     # must be ~ 460 mb, otherwise re-download
   # The file is gzip-compressed TWICE and readRDS() removes only one layer
   # (error: "unknown input format"), so remove the outer layer first.
   system("gunzip -c skin/GSE130973_seurat_analysis_lyko.rds.gz > skin/lyko.rds")
@@ -90,7 +93,7 @@ ggsave("qc_violin_skin.png",
 
 # 5. Standard Seurat workflow on ALL skin cells
 skin <- NormalizeData(skin)
-skin <- FindVariableFeatures(skin, nFeatures =2000)
+skin <- FindVariableFeatures(skin, nfeatures =2000)
 skin <- ScaleData(skin)
 skin <- RunPCA(skin)
 ggsave("elbow_skin.png", ElbowPlot(skin, ndims = 40), width = 6, height = 5, dpi = 300)
@@ -112,6 +115,11 @@ ggsave("umap_skin.png",
        DimPlot(skin, group.by = "seurat_clusters", label = TRUE) +
          DimPlot(skin, group.by = "subj") + DimPlot(skin, group.by = "age"),
        width = 16, height = 5, dpi = 300)
+
+saveRDS(skin, "skin_seurat.rds")
+file.size("skin_seurat.rds") / 1e6
+gx_put("skin_seurat.rds")
+
 
 # 6. Which clusters are fibroblasts?
 # # Marker genes: fibroblasts DCN/COL1A1/COL1A2/COL3A1/LUM/PDGFRA/FBLN1/CFD;
@@ -203,6 +211,11 @@ for (nm in names(set_genes)) {
 }
 score_cols
 
+
+saveRDS(fib, "skin_fibroblasts_scored.rds")
+file.size("skin_fibroblasts_scored.rds") / 1e6
+gx_put("skin_fibroblasts_scored.rds")
+
 # 11. Comparing groups PER DONOR
 # ~6,000 cells but only 5 people; cells from one person are not independent
 # (pseudoreplication), so averaged per donor and plot 5 dots per gene set.
@@ -263,3 +276,8 @@ loo %>% select(set, left_out, diff) %>%
 write.csv(donor_tab, "donor_scores.csv", row.names = FALSE)
 write.csv(diff_tab,  "group_differences.csv", row.names = FALSE)
 write.csv(sub_tab,   "subtype_scores.csv", row.names = FALSE)
+
+for (f in c("donor_scores.csv", "group_differences.csv", "subtype_scores.csv",
+            "fibroblast_subtype_markers.csv", "qc_violin_skin.png", "elbow_skin.png",
+            "umap_skin.png", "elbow_fib.png", "umap_fib.png", "donor_scores.png",
+            "markers_by_authors_cluster.png", "markers_by_our_cluster.png")) gx_put(f)
